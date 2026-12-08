@@ -18,7 +18,8 @@
     "prettier": "prettier \"./src/**/*.{js,jsx,ts,tsx,json,html,css,md}\" --write",
     "preview": "vite preview",
     "stylelint": "stylelint \"./src/**/*.css\" --fix",
-    "test": "jest",
+    "test": "jest --verbose",
+    "test:coverage": "jest --coverage",
     "test:storybook": "test-storybook",
     "storybook:test": "start-server-and-test storybook http://localhost:6006 test-storybook",
     "storybook": "storybook dev -p 6006",
@@ -41,6 +42,7 @@
   "devDependencies": {
     "@chromatic-com/storybook": "latest",
     "@eslint/js": "^9.36.0",
+    "@jest/globals": "^30.5.2",
     "@playwright/test": "^1.57.0",
     "@storybook/addon-a11y": "^10.5.10",
     "@storybook/addon-docs": "^10.5.10",
