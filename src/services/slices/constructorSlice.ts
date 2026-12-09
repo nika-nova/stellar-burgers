@@ -16,7 +16,7 @@ export type TConstructorFullState = TConstructorState & {
   orderModalData: TOrder | null;
 };
 
-const initialState: TConstructorFullState = {
+export const initialState: TConstructorFullState = {
   bun: null,
   ingredients: [],
   orderRequest: false,
@@ -81,9 +81,10 @@ const constructorSlice = createSlice({
   },
 });
 
-export const selectBun = (state: RootState) => state.burgerConstructor.bun;
+export const selectBun = (state: RootState): TConstructorState['bun'] =>
+  state.burgerConstructor.bun;
 
-export const selectIngredients = (state: RootState) =>
+export const selectIngredients = (state: RootState): TConstructorState['ingredients'] =>
   state.burgerConstructor.ingredients;
 
 export const selectConstructorItems = createSelector(

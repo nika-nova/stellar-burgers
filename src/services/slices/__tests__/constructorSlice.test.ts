@@ -4,6 +4,7 @@ import reducer, {
   moveIngredient,
   setOrderRequest,
   setOrderModalData,
+  initialState,
 } from '../constructorSlice';
 import { createOrderThunk } from '../orderSlice';
 
@@ -56,13 +57,6 @@ const makeConstructorIngredient = (
   id: string
 ): TConstructorIngredient => ({ ...ingredient, id });
 
-const initialState = {
-  bun: null,
-  ingredients: [],
-  orderRequest: false,
-  orderModalData: null,
-};
-
 const constructorSauce = makeConstructorIngredient(mockSauce, 'sauce-1');
 const constructorMain = makeConstructorIngredient(mockMain, 'main-1');
 
@@ -90,8 +84,10 @@ describe('Тесты редьюсера burgerConstructor', () => {
       const action = addIngredient(mockBun);
       const state = reducer(initialState, action);
 
-      expect(state.bun).toEqual(action.payload);
-      expect(state.ingredients).toEqual([]);
+      expect(state).toEqual({
+        ...initialState,
+        bun: action.payload,
+      });
     });
 
     test('обновляет булку', () => {
@@ -105,18 +101,23 @@ describe('Тесты редьюсера burgerConstructor', () => {
       const action = addIngredient(otherBun);
       state = reducer(state, action);
 
-      expect(state.bun).toEqual(action.payload);
-      expect(state.ingredients).toEqual([]);
+      expect(state).toEqual({
+        ...initialState,
+        bun: action.payload,
+      });
     });
 
-    test('добавить начинку в конец ingredients', () => {
+    test('добавляет начинку в конец ingredients', () => {
       const sauceAction = addIngredient(mockSauce);
       const mainAction = addIngredient(mockMain);
 
       let state = reducer(initialState, sauceAction);
       state = reducer(state, mainAction);
 
-      expect(state.ingredients).toEqual([sauceAction.payload, mainAction.payload]);
+      expect(state).toEqual({
+        ...initialState,
+        ingredients: [sauceAction.payload, mainAction.payload],
+      });
     });
   });
 
@@ -129,7 +130,10 @@ describe('Тесты редьюсера burgerConstructor', () => {
 
       const newState = reducer(startState, removeIngredient(constructorSauce.id));
 
-      expect(newState.ingredients).toEqual([constructorMain]);
+      expect(newState).toEqual({
+        ...initialState,
+        ingredients: [constructorMain],
+      });
     });
   });
 
@@ -142,31 +146,34 @@ describe('Тесты редьюсера burgerConstructor', () => {
     test('переставляет ингредиенты местами', () => {
       const newState = reducer(startState, moveIngredient({ from: 0, to: 1 }));
 
-      expect(newState.ingredients).toEqual([constructorMain, constructorSauce]);
+      expect(newState).toEqual({
+        ...startState,
+        ingredients: [constructorMain, constructorSauce],
+      });
     });
 
     test('оставляет состояние без изменений при некорректном from', () => {
       const newState = reducer(startState, moveIngredient({ from: 5, to: 0 }));
 
-      expect(newState.ingredients).toEqual(startState.ingredients);
+      expect(newState).toEqual(startState);
     });
   });
 
   describe('Экшены setOrderRequest и setOrderModalData', () => {
     test('включает и выключает флаг запроса заказа', () => {
       let state = reducer(initialState, setOrderRequest(true));
-      expect(state.orderRequest).toBe(true);
+      expect(state).toEqual({ ...initialState, orderRequest: true });
 
       state = reducer(state, setOrderRequest(false));
-      expect(state.orderRequest).toBe(false);
+      expect(state).toEqual(initialState);
     });
 
     test('записывает и очищает данные заказа в модальном окне', () => {
       let state = reducer(initialState, setOrderModalData(mockOrder));
-      expect(state.orderModalData).toEqual(mockOrder);
+      expect(state).toEqual({ ...initialState, orderModalData: mockOrder });
 
       state = reducer(state, setOrderModalData(null));
-      expect(state.orderModalData).toBeNull();
+      expect(state).toEqual(initialState);
     });
   });
 
@@ -177,7 +184,7 @@ describe('Тесты редьюсера burgerConstructor', () => {
         createOrderThunk.pending('request-1', THUNK_ARG)
       );
 
-      expect(state.orderRequest).toBe(true);
+      expect(state).toEqual({ ...initialState, orderRequest: true });
     });
 
     test('fulfilled: записывает заказ, очищает конструктор', () => {
@@ -186,10 +193,10 @@ describe('Тесты редьюсера burgerConstructor', () => {
         createOrderThunk.fulfilled(mockOrder, 'request-1', THUNK_ARG)
       );
 
-      expect(state.orderRequest).toBe(false);
-      expect(state.orderModalData).toEqual(mockOrder);
-      expect(state.bun).toBeNull();
-      expect(state.ingredients).toEqual([]);
+      expect(state).toEqual({
+        ...initialState,
+        orderModalData: mockOrder,
+      });
     });
 
     test('rejected: выключает orderRequest, конструктор не трогается', () => {
@@ -198,10 +205,10 @@ describe('Тесты редьюсера burgerConstructor', () => {
         createOrderThunk.rejected(new Error('Ошибка сети'), 'request-1', THUNK_ARG)
       );
 
-      expect(state.orderRequest).toBe(false);
-      expect(state.bun).not.toBeNull();
-      expect(state.ingredients).toHaveLength(1);
-      expect(state.orderModalData).toBeNull();
+      expect(state).toEqual({
+        ...filledState,
+        orderRequest: false,
+      });
     });
   });
 });

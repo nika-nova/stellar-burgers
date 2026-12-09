@@ -1,5 +1,15 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const HAR_INGREDIENTS = path.join(__dirname, 'hars/ingredients.har');
+const HAR_USER = path.join(__dirname, 'hars/user.har');
+const HAR_ORDER = path.join(__dirname, 'hars/order.har');
+
 const BUN = 'Краторная булка N-200i';
 const BUN_ID = '6acd6b8163765e371c0bd9eb';
 const SAUCE = 'Соус традиционный галактический';
@@ -24,20 +34,12 @@ const modalCross = (page: Page) => page.getByTestId('modal-close');
 const modalOverlay = (page: Page) => page.getByTestId('modal-overlay');
 
 const openConstructor = async (page: Page): Promise<void> => {
-  await page.routeFromHAR('tests/hars/ingredients.har', {
-    url: '**/api/ingredients',
-  });
-  await page.routeFromHAR('tests/hars/user.har', {
-    url: '**/api/auth/user',
-  });
-  await page.routeFromHAR('tests/hars/order.har', {
-    url: '**/api/orders',
-  });
+  await page.routeFromHAR(HAR_INGREDIENTS, { url: '**/api/ingredients' });
+  await page.routeFromHAR(HAR_USER, { url: '**/api/auth/user' });
+  await page.routeFromHAR(HAR_ORDER, { url: '**/api/orders' });
 
   await page.goto('/');
-  await expect(
-    page.getByRole('heading', { name: 'Соберите бургер' })
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Соберите бургер' })).toBeVisible();
   await expect(card(page, BUN)).toBeVisible();
 };
 

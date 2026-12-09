@@ -1,4 +1,4 @@
-import reducer, { fetchIngredients } from '../ingredientsSlice';
+import reducer, { fetchIngredients, initialState } from '../ingredientsSlice';
 
 import type { TIngredient } from '@utils/types';
 
@@ -16,12 +16,6 @@ const mockIngredient: TIngredient = {
   image_large: 'url',
 };
 
-const initialState = {
-  ingredients: [],
-  isLoading: false,
-  error: null,
-};
-
 describe('Тесты редьюсера слайса ingredients', () => {
   test('возвращает исходное состояние при несуществующем экшене', () => {
     const state = reducer(undefined, { type: 'UNKNOWN' });
@@ -32,24 +26,33 @@ describe('Тесты редьюсера слайса ingredients', () => {
     const action = fetchIngredients.pending('request-1');
     const state = reducer({ ...initialState, error: 'Ошибка' }, action);
 
-    expect(state.isLoading).toBe(true);
-    expect(state.error).toBe(null);
+    expect(state).toEqual({
+      ...initialState,
+      isLoading: true,
+      error: null,
+    });
   });
 
   test('fetchIngredients: состояние fulfilled', () => {
     const action = fetchIngredients.fulfilled([mockIngredient], 'request-1');
     const state = reducer({ ...initialState, isLoading: true }, action);
 
-    expect(state.ingredients).toEqual([mockIngredient]);
-    expect(state.isLoading).toBe(false);
-    expect(state.error).toBe(null);
+    expect(state).toEqual({
+      ...initialState,
+      ingredients: [mockIngredient],
+      isLoading: false,
+      error: null,
+    });
   });
 
   test('fetchIngredients: состояние rejected', () => {
     const action = fetchIngredients.rejected(new Error('Ошибка'), 'request-1');
     const state = reducer({ ...initialState, isLoading: true }, action);
 
-    expect(state.error).toBe('Ошибка загрузки');
-    expect(state.isLoading).toBe(false);
+    expect(state).toEqual({
+      ...initialState,
+      isLoading: false,
+      error: 'Ошибка загрузки',
+    });
   });
 });
