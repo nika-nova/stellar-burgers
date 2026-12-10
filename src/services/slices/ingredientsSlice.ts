@@ -10,7 +10,7 @@ type TIngredientsState = {
   error: string | null;
 };
 
-const initialState: TIngredientsState = {
+export const initialState: TIngredientsState = {
   ingredients: [],
   isLoading: false,
   error: null,
@@ -55,6 +55,9 @@ const ingredientsSlice = createSlice({
 
 export default ingredientsSlice.reducer;
 
-export const selectIngredients = (state: RootState) => state.ingredients.ingredients;
-export const selectIsLoading = (state: RootState) => state.ingredients.isLoading;
-export const selectError = (state: RootState) => state.ingredients.error;
+export const selectIngredients = (state: RootState): TIngredientsState['ingredients'] =>
+  state.ingredients.ingredients;
+export const selectIsLoading = (state: RootState): TIngredientsState['isLoading'] =>
+  state.ingredients.isLoading;
+export const selectError = (state: RootState): TIngredientsState['error'] =>
+  state.ingredients.error;

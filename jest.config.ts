@@ -4,7 +4,13 @@ const config: Config = {
   preset: 'ts-jest',
   testEnvironment: 'node',
   roots: ['<rootDir>/src'],
-  testMatch: ['**/*.test.ts'],
+  testMatch: ['**/*.test.ts', '**/*.test.tsx'],
+  coverageProvider: 'v8',
+  collectCoverageFrom: [
+    'src/services/slices/**/*.ts',
+    '!src/services/slices/index.ts',
+  ],
+  collectCoverage: false,
   moduleNameMapper: {
     '^@api$': '<rootDir>/src/utils/burger-api',
     '^@api/(.*)$': '<rootDir>/src/utils/burger-api/$1',
